@@ -29,38 +29,65 @@ export async function authenticate(
 }
 
 const FormSchema = z.object({
-  name: z.string().min(1, { message: 'Nama pelanggan harus diisi.' }),
-  phone: z.string().min(1, { message: 'Nomor HP harus diisi.' }),
-  address: z.string().min(1, { message: 'Alamat harus diisi.' }),
-  // Kita set default 0 untuk pelanggan baru
-  transaction_frequency: z.coerce.number().default(0),
-  total_spent: z.coerce.number().default(0),
+  name: z.string()
+    .trim() 
+    .min(1, { message: 'Nama tidak boleh kosong.' }), 
+  
+  phone: z.string()
+    .trim()
+    .min(1, { message: 'Nomor HP wajib diisi.' }),
+  
+  address: z.string()
+    .trim()
+    .min(1, { message: 'Alamat wajib diisi.' }),
+    
+  transaction_frequency: z.coerce.number(),
+  total_spent: z.coerce.number(),
 });
 
 const CreateCustomer = FormSchema;
 
-export async function createCustomer(formData: FormData) {
-  // Validasi data form
-  const { name, phone, address } = CreateCustomer.parse({
+export type State = {
+  errors?: {
+    name?: string[];
+    phone?: string[];
+    address?: string[];
+  };
+  message?: string | null;
+};
+
+export async function createCustomer(prevState: State, formData: FormData) {
+  // Validate form fields menggunakan Zod safeParse
+  const validatedFields = CreateCustomer.safeParse({
     name: formData.get('name'),
     phone: formData.get('phone'),
     address: formData.get('address'),
+    transaction_frequency: 0,
+    total_spent: 0,
   });
 
-  // Simpan ke Database
+  // Jika validasi gagal, kembalikan error ke Form UI
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Gagal membuat pelanggan. Periksa input Anda.',
+    };
+  }
+
+  // Jika sukses, ambil datanya
+  const { name, phone, address } = validatedFields.data;
+
   try {
     await sql`
       INSERT INTO customers (name, phone, address, transaction_frequency, total_spent)
       VALUES (${name}, ${phone}, ${address}, 0, 0)
     `;
   } catch (error) {
-    console.error('Database Error:', error);
-    // Di real app, kita bisa return error state ke form
-    throw new Error('Gagal menambahkan pelanggan.'); 
+    return {
+      message: 'Database Error: Gagal membuat pelanggan.',
+    };
   }
 
-  // Revalidate path agar data tabel ter-update otomatis
   revalidatePath('/dashboard/pelanggan');
-  
   redirect('/dashboard/pelanggan');
 }

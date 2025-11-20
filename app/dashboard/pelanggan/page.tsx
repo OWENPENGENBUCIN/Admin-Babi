@@ -13,14 +13,11 @@ export default async function Page(props: {
     query?: string;
   }>;
 }) {
-  // 1. Next.js 15: Kita harus 'await' properti searchParams terlebih dahulu
   const searchParams = await props.searchParams;
 
-  // 2. Ambil nilai sort dan query
   const sortOrder = searchParams?.sort === 'asc' ? 'asc' : 'desc';
   const query = searchParams?.query || '';
 
-  // 3. Fetch Data secara paralel (dikirim ke database)
   const [customers, customerCounts] = await Promise.all([
     fetchCustomers(sortOrder, query),
     fetchCustomerCounts(),

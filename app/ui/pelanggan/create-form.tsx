@@ -1,12 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { User, Phone, MapPin, CheckCircle } from 'lucide-react';
-import { createCustomer } from '@/app/lib/actions';
+import { User, Phone, MapPin } from 'lucide-react';
+import { createCustomer, State } from '@/app/lib/actions';
+import { useActionState } from 'react'; // Gunakan 'useFormState' dari 'react-dom' jika Next.js versi < 15
 
 export default function Form() {
+  // Inisialisasi State untuk error handling
+  const initialState: State = { message: null, errors: {} };
+  const [state, formAction] = useActionState(createCustomer, initialState);
+
   return (
-    <form action={createCustomer}>
+    <form action={formAction}>
       <div className="rounded-md bg-gray-50 p-4 md:p-6">
         
         {/* Field: Nama Pelanggan */}
@@ -23,16 +28,25 @@ export default function Form() {
               name="name"
               type="text"
               placeholder="Masukkan nama lengkap"
-              required
               className="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500 focus:border-pink-500 focus:ring-pink-500"
+              aria-describedby="name-error"
             />
+          </div>
+          {/* Tampilkan Error Nama Disini */}
+          <div id="name-error" aria-live="polite" aria-atomic="true">
+            {state.errors?.name &&
+              state.errors.name.map((error: string) => (
+                <p key={error} className="mt-2 text-sm text-red-500">
+                  {error}
+                </p>
+              ))}
           </div>
         </div>
 
         {/* Field: No HP */}
         <div className="mb-4">
           <label htmlFor="phone" className="mb-2 block text-sm font-medium text-gray-900">
-            Nomor HP / WhatsApp
+            Nomor HP
           </label>
           <div className="relative mt-2 rounded-md shadow-sm">
             <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
@@ -43,9 +57,18 @@ export default function Form() {
               name="phone"
               type="text"
               placeholder="Contoh: 0812-3456-7890"
-              required
               className="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500 focus:border-pink-500 focus:ring-pink-500"
+              aria-describedby="phone-error"
             />
+          </div>
+           {/* Tampilkan Error Phone Disini */}
+           <div id="phone-error" aria-live="polite" aria-atomic="true">
+            {state.errors?.phone &&
+              state.errors.phone.map((error: string) => (
+                <p key={error} className="mt-2 text-sm text-red-500">
+                  {error}
+                </p>
+              ))}
           </div>
         </div>
 
@@ -62,16 +85,33 @@ export default function Form() {
               id="address"
               name="address"
               placeholder="Masukkan alamat domisili..."
-              required
               rows={3}
               className="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500 focus:border-pink-500 focus:ring-pink-500"
+              aria-describedby="address-error"
             />
           </div>
+           {/* Tampilkan Error Alamat Disini */}
+           <div id="address-error" aria-live="polite" aria-atomic="true">
+            {state.errors?.address &&
+              state.errors.address.map((error: string) => (
+                <p key={error} className="mt-2 text-sm text-red-500">
+                  {error}
+                </p>
+              ))}
+          </div>
+        </div>
+
+        {/* Pesan Error Umum (Database Error, dll) */}
+        <div aria-live="polite" aria-atomic="true">
+            {state.message && (
+                <p className="mt-2 text-sm text-red-500 font-bold">
+                    {state.message}
+                </p>
+            )}
         </div>
 
       </div>
 
-      {/* Tombol Aksi */}
       <div className="mt-6 flex justify-end gap-4">
         <Link
           href="/dashboard/pelanggan"
