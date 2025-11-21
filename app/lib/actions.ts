@@ -1,12 +1,12 @@
 'use server';
 
 import { z } from 'zod';
-import postgres from 'postgres';
+// import postgres from 'postgres';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { fetchTransactionById } from './data';
-
-const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
+import sql from './db';
+// const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 
 const FormSchema = z.object({
   name: z.string().trim().min(1, { message: 'Nama tidak boleh kosong.' }),

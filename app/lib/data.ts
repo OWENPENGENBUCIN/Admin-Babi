@@ -1,9 +1,9 @@
-import postgres from 'postgres';
+// import postgres from 'postgres';
 import { Customer, Stock, Menu, Transaction, TransactionItem } from '@/app/lib/definitions';
 import { getCustomerStatus, getStockStatus } from './utils';
 import { unstable_noStore as noStore } from 'next/cache';
-
-const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
+import sql from './db';
+// const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 
 export async function fetchCustomers(
   sortOrder: 'asc' | 'desc' = 'desc', 
