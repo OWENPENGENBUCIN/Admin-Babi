@@ -14,7 +14,6 @@ export default function Form() {
     <form action={formAction}>
       <div className="rounded-md bg-gray-50 p-4 md:p-6">
         
-        {/* Field: Nama Pelanggan */}
         <div className="mb-4">
           <label htmlFor="name" className="mb-2 block text-sm font-medium text-gray-900">
             Nama Pelanggan
@@ -27,12 +26,12 @@ export default function Form() {
               id="name"
               name="name"
               type="text"
+              defaultValue={state.values?.name}
               placeholder="Masukkan nama lengkap"
               className="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500 focus:border-pink-500 focus:ring-pink-500"
               aria-describedby="name-error"
             />
           </div>
-          {/* Tampilkan Error Nama Disini */}
           <div id="name-error" aria-live="polite" aria-atomic="true">
             {state.errors?.name &&
               state.errors.name.map((error: string) => (
@@ -43,7 +42,6 @@ export default function Form() {
           </div>
         </div>
 
-        {/* Field: No HP */}
         <div className="mb-4">
           <label htmlFor="phone" className="mb-2 block text-sm font-medium text-gray-900">
             Nomor HP
@@ -56,12 +54,12 @@ export default function Form() {
               id="phone"
               name="phone"
               type="text"
+              defaultValue={state.values?.phone}
               placeholder="Contoh: 0812-3456-7890"
               className="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500 focus:border-pink-500 focus:ring-pink-500"
               aria-describedby="phone-error"
             />
           </div>
-           {/* Tampilkan Error Phone Disini */}
            <div id="phone-error" aria-live="polite" aria-atomic="true">
             {state.errors?.phone &&
               state.errors.phone.map((error: string) => (
@@ -72,7 +70,6 @@ export default function Form() {
           </div>
         </div>
 
-        {/* Field: Alamat */}
         <div className="mb-4">
           <label htmlFor="address" className="mb-2 block text-sm font-medium text-gray-900">
             Alamat Lengkap
@@ -84,6 +81,7 @@ export default function Form() {
             <textarea
               id="address"
               name="address"
+              defaultValue={state.values?.address}
               placeholder="Masukkan alamat domisili..."
               rows={3}
               className="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500 focus:border-pink-500 focus:ring-pink-500"
@@ -101,7 +99,6 @@ export default function Form() {
           </div>
         </div>
 
-        {/* Pesan Error Umum (Database Error, dll) */}
         <div aria-live="polite" aria-atomic="true">
             {state.message && (
                 <p className="mt-2 text-sm text-red-500 font-bold">

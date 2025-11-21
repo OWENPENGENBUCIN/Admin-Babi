@@ -42,7 +42,7 @@ export default function NavLinks() {
               "whitespace-nowrap rounded-lg px-4 py-3 text-sm font-medium transition",
               // Sesuai gambar: aktif = background pink, teks putih
               active
-                ? "bg-rose-500 text-white"
+                ? "bg-pink-500 text-white"
                 : "text-gray-700 hover:bg-gray-100"
             )}
             aria-current={active ? "page" : undefined}

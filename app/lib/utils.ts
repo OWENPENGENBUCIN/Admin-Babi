@@ -1,25 +1,30 @@
 import { CustomerStatus } from './definitions';
 
-export const formatCurrency = (amount: number) => {
-  return (amount).toLocaleString('id-ID', {
+export const formatCurrency = (amount: number | string): string => {
+  // Jika tipe string, coba konversi ke number
+  const numericAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
+
+  if (typeof numericAmount !== 'number' || isNaN(numericAmount)) {
+    return 'Rp 0';
+  }
+
+  return new Intl.NumberFormat('id-ID', {
     style: 'currency',
     currency: 'IDR',
     minimumFractionDigits: 0,
-  });
+    maximumFractionDigits: 0,
+  }).format(numericAmount);
 };
 
-export const formatDateToLocal = (
-  dateStr: string,
-  locale: string = 'en-US',
-) => {
+export const formatDate = (dateStr: string) => {
   const date = new Date(dateStr);
-  const options: Intl.DateTimeFormatOptions = {
+  return new Intl.DateTimeFormat('id-ID', {
     day: 'numeric',
-    month: 'short',
+    month: 'long',
     year: 'numeric',
-  };
-  const formatter = new Intl.DateTimeFormat(locale, options);
-  return formatter.format(date);
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date);
 };
 
 export const generatePagination = (currentPage: number, totalPages: number) => {
@@ -60,4 +65,23 @@ export const getCustomerStatus = (frequency: number): CustomerStatus => {
   if (frequency >= 15) return 'warm';
   if (frequency >= 5) return 'cool';
   return 'cold';
+};
+
+// Logic penentuan status stok
+export const getStockStatus = (stock: number, minStock: number): 'aman' | 'rendah' | 'kritis' => {
+  const criticalThreshold = minStock * 0.5; // Batas Kritis (50% dari min)
+
+  if (stock < criticalThreshold) {
+    return 'kritis'; 
+  }
+  
+  if (stock >= criticalThreshold && stock <= minStock) {
+    return 'rendah'; 
+  }
+
+  return 'aman'; 
+};
+// Format angka ribuan (contoh: 15000 -> 15.000)
+export const formatNumber = (num: number) => {
+  return num.toLocaleString('id-ID');
 };
