@@ -1,16 +1,13 @@
 import postgres from 'postgres';
 
-const connectionString = process.env.POSTGRES_URL;
+// GANTI DARI POSTGRES_URL KE MY_DB_URL
+const connectionString = process.env.MY_DB_URL; 
 
 // --- DEBUGGING BLOCK ---
 if (!connectionString) {
-  // Kita lempar Error keras agar muncul di Logs Vercel
   throw new Error(`
-    FATAL ERROR: POSTGRES_URL tidak ditemukan atau KOSONG!
-    Pastikan Anda sudah:
-    1. Menambahkan POSTGRES_URL di Vercel > Settings > Environment Variables.
-    2. Mencentang opsi 'Production', 'Preview', dan 'Development'.
-    3. Melakukan REDEPLOY setelah menyimpan variabel.
+    FATAL ERROR: MY_DB_URL tidak ditemukan!
+    Pastikan Anda sudah membuat variabel 'MY_DB_URL' di Vercel dan melakukan REDEPLOY.
   `);
 }
 // -----------------------
