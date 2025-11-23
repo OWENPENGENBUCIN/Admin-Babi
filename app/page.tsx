@@ -3,6 +3,12 @@ import { ArrowRightIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import { lusitana } from '@/app/ui/fonts';
 import Image from 'next/image';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Beranda | BABIPEDIA',
+  description: 'Selamat datang di BABIPEDIA, solusi digital inovatif untuk bisnis Anda.',
+};
 
 export default function Page() {
   return (
@@ -22,13 +28,10 @@ export default function Page() {
           </Link>
         </section>
 
-        {/* Kanan: Banner foto dengan animasi vertikal */}
         <section className="relative overflow-hidden rounded-lg md:col-span-3">
-          {/* Kontainer untuk gambar dengan animasi */}
           <div className="relative h-[320px] w-full md:h-full min-h-[420px]">
-            {/* Gambar dengan kelas animasi */}
             <Image
-              src="/panyi-anime.png" // letakkan file ini di /public
+              src="/panyi-anime.png" 
               alt="Foto latar Mario Louis"
               fill
               priority
@@ -37,10 +40,8 @@ export default function Page() {
             />
           </div>
 
-          {/* Overlay gelap hanya setengah bawah */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/70 via-black/50 to-transparent" />
 
-          {/* Konten di bagian bawah agar kontras & terbaca */}
           <div className="absolute inset-x-0 bottom-0 z-10 p-6 md:p-10">
             <div className="max-w-2xl space-y-3">
               <h2 className={`${lusitana.className} text-2xl font-bold text-white drop-shadow md:text-3xl`}>
@@ -50,9 +51,7 @@ export default function Page() {
                 Saya selalu terbuka untuk diskusi tentang proyek baru, kreatif, atau peluang untuk menjadi bagian dari visi Anda.
               </p>
 
-              {/* Ikon Sosial */}
               <div className="mt-4 flex gap-3">
-                {/* GitHub */}
                 <Link
                   href="https://github.com/LouisPanyi"
                   target="_blank"
@@ -70,7 +69,6 @@ export default function Page() {
                   </svg>
                 </Link>
 
-                {/* LinkedIn */}
                 <Link
                   href="https://www.linkedin.com/in/mario-louis-steven-gunardi-panyi"
                   target="_blank"
@@ -87,7 +85,6 @@ export default function Page() {
                     <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
                   </svg>
                 </Link>
-
                 {/* Email */}
                 <Link
                   href="mailto:Louispanyi@gmail.com"

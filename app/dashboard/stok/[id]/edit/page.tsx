@@ -3,6 +3,11 @@ import { fetchStockById } from '@/app/lib/data';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Edit Stok Bahan | BABIPEDIA Dashboard',
+};
 
 export default async function Page(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
@@ -28,7 +33,6 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
             Edit Data: <span className="text-pink-600">{stock.name}</span>
         </h1>
         
-        {/* Kirim data stock ke Form */}
         <EditStockForm stock={stock} />
     </main>
   );

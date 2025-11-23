@@ -1,5 +1,10 @@
 import CreateMenuForm from '@/app/ui/menu/create-form';
 import { fetchStockList } from '@/app/lib/data';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Buat Menu Baru | BABIPEDIA Dashboard',
+};
 
 export default async function Page() {
   const stocks = await fetchStockList();

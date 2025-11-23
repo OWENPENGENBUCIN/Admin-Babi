@@ -1,7 +1,5 @@
-// This file contains type definitions for your data.
-// It describes the shape of the data, and what data type each property should accept.
-// For simplicity of teaching, we're manually defining these types.
-// However, these types are generated automatically if you're using an ORM such as Prisma.
+import { LucideIcon } from 'lucide-react';
+
 export type User = {
   id: string;
   name: string;
@@ -62,4 +60,23 @@ export type Transaction = {
   total_amount: number;
   date: string; 
   items?: TransactionItem[]; 
+};
+
+export type DashboardData = {
+  revenue: number;
+  revenueGrowth: number;
+  transactions: number;
+  txGrowth: number;
+  customers: number;
+  customerGrowth: number;
+  avgTx: number;
+  avgGrowth: number;
+};
+
+export type CardProps = {
+  title: string;
+  value: string;
+  sub: string;
+  growth: number;
+  icon: LucideIcon; 
 };

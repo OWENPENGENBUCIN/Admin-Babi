@@ -3,6 +3,11 @@ import { RevenueChart, TransactionChart } from '@/app/ui/laporan/charts';
 import ExportPDFButton from '@/app/ui/laporan/export-button';
 import SummaryCards from '@/app/ui/laporan/summary-cards';
 import YearFilter from '@/app/ui/laporan/year-filter';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Laporan | BABIPEDIA Dashboard',
+};
 
 export default async function Page(props: { searchParams?: Promise<{ year?: string }> }) {
   const searchParams = await props.searchParams;

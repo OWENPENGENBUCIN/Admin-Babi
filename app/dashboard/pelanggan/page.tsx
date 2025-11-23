@@ -6,6 +6,11 @@ import SortButton from '@/app/ui/pelanggan/sort-button';
 import Search from '@/app/ui/search';
 import { PlusIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Pelanggan | BABIPEDIA Dashboard',
+};
 
 export default async function Page(props: {
   searchParams?: Promise<{

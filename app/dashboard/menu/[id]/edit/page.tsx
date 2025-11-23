@@ -1,12 +1,16 @@
 import EditMenuForm from '@/app/ui/menu/edit-form';
 import { fetchMenuById, fetchStockList } from '@/app/lib/data';
 import { notFound } from 'next/navigation';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Edit Menu | BABIPEDIA Dashboard',
+};
 
 export default async function Page(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   const id = params.id;
 
-  // Fetch data secara paralel: Data Menu dan Data List Stok (untuk dropdown)
   const [menu, stocks] = await Promise.all([
     fetchMenuById(id),
     fetchStockList()

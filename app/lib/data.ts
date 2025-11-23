@@ -65,16 +65,29 @@ export async function fetchCustomerCounts() {
   }
 }
 
-export async function fetchStocks(query: string = '') {
+export async function fetchStocks(query: string = '', status: string = '') {
   noStore();
   try {
+    const searchFilter = sql`
+      (name ILIKE ${`%${query}%`} OR supplier ILIKE ${`%${query}%`})
+    `;
+
+    let statusFilter = sql``; 
+
+    if (status === 'kritis') {
+      statusFilter = sql`AND stock < (min_stock * 0.5)`;
+    } else if (status === 'rendah') {
+      statusFilter = sql`AND stock >= (min_stock * 0.5) AND stock <= min_stock`;
+    } else if (status === 'aman') {
+      statusFilter = sql`AND stock > min_stock`;
+    }
+    
     const data = await sql<Stock[]>`
       SELECT * FROM stocks
-      WHERE
-        name ILIKE ${`%${query}%`} OR
-        supplier ILIKE ${`%${query}%`}
+      WHERE ${searchFilter} ${statusFilter}
       ORDER BY name ASC
     `;
+
     return data;
   } catch (error) {
     console.error('Database Error:', error);
@@ -335,12 +348,19 @@ export async function fetchMenusForPOS() {
   return data;
 }
 
-export async function fetchCustomersList() {
+export async function fetchCustomersForPOS() {
   noStore();
-  const data = await sql<{ id: string; name: string }[]>`
-    SELECT id, name FROM customers ORDER BY name ASC
-  `;
-  return data;
+  try {
+    const data = await sql<{ id: string; name: string; transaction_frequency: number }[]>`
+      SELECT id, name, transaction_frequency 
+      FROM customers 
+      ORDER BY name ASC
+    `;
+    return data;
+  } catch (error) {
+    console.error('Database Error:', error);
+    return [];
+  }
 }
 
 //------------------------------------------------------------------------------------//
@@ -477,17 +497,13 @@ export async function fetchReportSummary(year: number) {
 //---------------------------------- Dashboard Data Fetching -------------------------//
 //------------------------------------------------------------------------------------//
 
-const dayMap: { [key: string]: string } = {
-  'Sun': 'Min', 'Mon': 'Sen', 'Tue': 'Sel', 'Wed': 'Rab', 'Thu': 'Kam', 'Fri': 'Jum', 'Sat': 'Sab'
-};
-
 export async function fetchDashboardData() {
   noStore();
   try {
     const summaryQuery = await sql`
       SELECT 
         total_amount, 
-        created_at,
+        customer_id,
         CASE 
           WHEN created_at >= date_trunc('week', CURRENT_DATE) THEN 'this_week'
           WHEN created_at >= date_trunc('week', CURRENT_DATE) - INTERVAL '1 week' 
@@ -502,21 +518,33 @@ export async function fetchDashboardData() {
 
     const thisWeek = { revenue: 0, transactions: 0 };
     const lastWeek = { revenue: 0, transactions: 0 };
+    
+    const thisWeekCustomers = new Set<string>();
+    const lastWeekCustomers = new Set<string>();
 
     summaryQuery.forEach(row => {
-      const amount = Number(row.total_amount);
-      if (row.period === 'this_week') {
-        thisWeek.revenue += amount;
-        thisWeek.transactions += 1;
-      } else if (row.period === 'last_week') {
-        lastWeek.revenue += amount;
-        lastWeek.transactions += 1;
-      }
+        const amount = Number(row.total_amount);
+        const custId = row.customer_id;
+
+        if (row.period === 'this_week') {
+            thisWeek.revenue += amount;
+            thisWeek.transactions += 1;
+            if (custId) thisWeekCustomers.add(custId);
+        } else if (row.period === 'last_week') {
+            lastWeek.revenue += amount;
+            lastWeek.transactions += 1;
+            if (custId) lastWeekCustomers.add(custId);
+        }
     });
 
-    const revenueGrowth = lastWeek.revenue === 0 ? 100 : ((thisWeek.revenue - lastWeek.revenue) / lastWeek.revenue) * 100;
-    const txGrowth = lastWeek.transactions === 0 ? 100 : ((thisWeek.transactions - lastWeek.transactions) / lastWeek.transactions) * 100;
-    const avgTx = thisWeek.transactions > 0 ? thisWeek.revenue / thisWeek.transactions : 0;
+    const revenueGrowth = calculateGrowth(thisWeek.revenue, lastWeek.revenue);
+    const txGrowth = calculateGrowth(thisWeek.transactions, lastWeek.transactions);
+    
+    const customerGrowth = calculateGrowth(thisWeekCustomers.size, lastWeekCustomers.size);
+
+    const avgThisWeek = thisWeek.transactions > 0 ? thisWeek.revenue / thisWeek.transactions : 0;
+    const avgLastWeek = lastWeek.transactions > 0 ? lastWeek.revenue / lastWeek.transactions : 0;
+    const avgGrowth = calculateGrowth(avgThisWeek, avgLastWeek);
 
     const chartDataRaw = await sql`
       SELECT 
@@ -529,7 +557,11 @@ export async function fetchDashboardData() {
       ORDER BY created_at ASC
     `;
 
+    const dayMap: { [key: string]: string } = {
+      'Sun': 'Min', 'Mon': 'Sen', 'Tue': 'Sel', 'Wed': 'Rab', 'Thu': 'Kam', 'Fri': 'Jum', 'Sat': 'Sab'
+    };
     const daysOrder = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    
     const charts = daysOrder.map(day => {
       const found = chartDataRaw.find(d => d.day_name.trim() === day);
       return {
@@ -545,8 +577,10 @@ export async function fetchDashboardData() {
         revenueGrowth,
         transactions: thisWeek.transactions,
         txGrowth,
-        customers: Number(customersCount[0].count),
-        avgTx,
+        customers: Number(customersCount[0].count), 
+        customerGrowth, 
+        avgTx: avgThisWeek,
+        avgGrowth,
       },
       charts
     };
@@ -554,7 +588,7 @@ export async function fetchDashboardData() {
   } catch (error) {
     console.error('Dashboard Error:', error);
     return {
-      cards: { revenue: 0, revenueGrowth: 0, transactions: 0, txGrowth: 0, customers: 0, avgTx: 0 },
+      cards: { revenue: 0, revenueGrowth: 0, transactions: 0, txGrowth: 0, customers: 0, customerGrowth: 0, avgTx: 0, avgGrowth: 0 },
       charts: []
     };
   }

@@ -1,17 +1,23 @@
-import { fetchMenusForPOS, fetchCustomersList } from '@/app/lib/data';
+// app/dashboard/transaksi/create/page.tsx
+import { fetchMenusForPOS, fetchCustomersForPOS } from '@/app/lib/data'; // Update import
 import POSTransaction from '@/app/ui/transaksi/create-form';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Create Transaksi | BABIPEDIA Dashboard',
+  description: 'Halaman Kasir/POS untuk mengelola transaksi di dashboard.',
+};
 
 export default async function Page() {
   const [menus, customers] = await Promise.all([
     fetchMenusForPOS(),
-    fetchCustomersList()
+    fetchCustomersForPOS() 
   ]);
 
   return (
     <main className="h-full">
-        {/* Header Kecil */}
         <div className="flex items-center text-sm text-gray-500 mb-4">
             <Link href="/dashboard/transaksi" className="hover:text-pink-600 transition-colors">
                 Transaksi

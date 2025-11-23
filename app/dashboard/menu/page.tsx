@@ -4,6 +4,11 @@ import { fetchMenus, fetchMenuCounts } from '@/app/lib/data';
 import MenuCard from '@/app/ui/menu/menu-cards';
 import MenuSummary from '@/app/ui/menu/summary-cards';
 import Search from '@/app/ui/search';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Menu | BABIPEDIA Dashboard',
+};
 
 export default async function Page(props: { searchParams?: Promise<{ query?: string }> }) {
   const searchParams = await props.searchParams;

@@ -1,11 +1,16 @@
 import Form from '@/app/ui/stok/create-form';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Tambah Stok Bahan | BABIPEDIA Dashboard',
+  description: 'Halaman untuk menambahkan stok bahan baku baru ke dalam sistem.',
+};
 
 export default function Page() {
   return (
     <main>
-        {/* Breadcrumbs Navigasi */}
         <div className="flex items-center text-sm text-gray-500 mb-6">
             <Link href="/dashboard/stok" className="hover:text-pink-600 transition-colors">
                 Stok Bahan
